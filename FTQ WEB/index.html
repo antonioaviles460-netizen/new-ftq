@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FTQ Pro - BOM Intelligence</title>
+  <link rel="stylesheet" href="CSS/style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <img src="https://www.versigent.com/logo.svg" alt="Logo FTQ Pro" onerror="this.style.display='none'">
+      <div class="brand-text">
+        <h1 class="app-title">FTQ Pro</h1>
+        <span class="app-subtitle">BOM Intelligence • Juarez Plant 33</span>
+      </div>
+    </div>
+    <nav class="hero-nav">
+      <div class="nav-container">
+        <button class="nav-btn active" onclick="movePage(0)">📝 Documentar</button>
+        <button class="nav-btn" onclick="movePage(1)">📊 Dashboard</button>
+      </div>
+    </nav>
+  </header>
+
+  <main class="main-slider">
+    <div class="slider-wrapper" id="wrapper">
+      <!-- Página 1: Documentar con Selectores Rápidos -->
+      <section class="page">
+        <div class="container">
+          <div class="card">
+            <h2>Registro Rápido de Incidencias</h2>
+            
+            <!-- Datos BOM (ocultos pero necesarios) -->
+            <datalist id="optPosiciones"></datalist>
+            <datalist id="optComponentes"></datalist>
+            <datalist id="optPartesDelphi"></datalist>
+            <datalist id="optPartesCliente"></datalist>
+            <datalist id="optTurnos">
+              <option value="A">
+              <option value="B">
+              <option value="C">
+            </datalist>
+
+            <form id="ftqForm" autocomplete="off">
+              <div class="form-grid">
+                
+                <!-- Fila 1: Fecha y Hora -->
+                <div class="group">
+                  <label for="fecha">Fecha <span class="required">*</span></label>
+                  <input type="date" id="fecha" name="fecha" required>
+                </div>
+                
+                <div class="group">
+                  <label for="hora">Hora</label>
+                  <input type="time" id="hora" name="hora" value="08:00">
+                </div>
+                
+                <!-- Fila 2: LÍNEA - SELECTOR RÁPIDO -->
+                <div class="group">
+                  <label for="linea">Línea <span class="required">*</span></label>
+                  <select id="linea" name="linea" required class="rapid-select">
+                    <option value="" disabled selected>⚡ Selecciona una línea</option>
+                    <option value="FORD P702">🚗 FORD P702</option>
+                    <option value="FORD BEVA">🚗 FORD BEVA</option>
+                    <option value="TESLA MODEL Y">⚡ TESLA MODEL Y</option>
+                    <option value="TESLA MODEL S">⚡ TESLA MODEL S</option>
+                    <option value="STELLANTIS BODY">🚙 STELLANTIS BODY</option>
+                    <option value="VOLKSWAGEN">🚐 VOLKSWAGEN</option>
+                    <option value="LEGACY TESLA">📦 LEGACY TESLA</option>
+                    <option value="B BODY 2">🔧 B BODY 2</option>
+                    <option value="bev a b pack main 2">🔋 BEV PACK MAIN</option>
+                    <option value="inlet cx727">🔌 INLET CX727</option>
+                  </select>
+                </div>
+                
+                <div class="group">
+                  <label for="turno">Turno</label>
+                  <select id="turno" name="turno" class="rapid-select">
+                    <option value="" disabled selected>⚡ Selecciona turno</option>
+                    <option value="A">A (6:00-14:00)</option>
+                    <option value="B">B (14:00-22:00)</option>
+                    <option value="C">C (22:00-6:00)</option>
+                  </select>
+                </div>
+                
+                <!-- Fila 3: Tipo y NÚMERO DE PARTE - SELECTOR DINÁMICO -->
+                <div class="group">
+                  <label for="tipoSelect">Tipo <span class="required">*</span></label>
+                  <select id="tipoSelect" name="tipo" required class="rapid-select">
+                    <option value="DEFECT">🔴 Defecto (D)</option>
+                    <option value="ERROR">🟡 Error (E)</option>
+                  </select>
+                </div>
+                
+                <div class="group">
+                  <label for="pos_nbr">N° Parte BOM <span class="badge-bom">⚡</span></label>
+                  <select id="pos_nbr" name="pos_nbr" class="rapid-select">
+                    <option value="" selected>⚡ Selecciona número de parte</option>
+                  </select>
+                  <div id="sugerencias-componentes" class="sugerencias-container"></div>
+                </div>
+                
+                <!-- Fila 4: Componente y Parte Delphi (informativos, solo lectura) -->
+                <div class="group">
+                  <label for="componente">Componente</label>
+                  <input id="componente" name="componente" placeholder="Descripción" readonly class="info-field">
+                </div>
+                
+                <div class="group">
+                  <label for="delphi_part">Parte Delphi</label>
+                  <input id="delphi_part" name="delphi_part" placeholder="Número" readonly class="info-field">
+                </div>
+                
+                <!-- Fila 5: Parte Cliente y Cantidad -->
+                <div class="group">
+                  <label for="cust_part">Parte Cliente</label>
+                  <input id="cust_part" name="cust_part" placeholder="Número" readonly class="info-field">
+                </div>
+                
+                <div class="group">
+                  <label for="cantidad">Cantidad <span class="required">*</span></label>
+                  <input type="number" id="cantidad" name="cantidad" value="1" min="1" required>
+                </div>
+                
+                <!-- Fila 6: Elemento y Problema (selectores mejorados con datos reales) -->
+                <div class="group">
+                  <label for="elemento">Elemento</label>
+                  <select id="elemento" name="elemento" class="rapid-select">
+                    <option value="" selected>⚡ Selecciona elemento</option>
+                    <option value="Arnes / Ramal">🔌 Arnes / Ramal</option>
+                    <option value="Terminal">🔧 Terminal</option>
+                    <option value="Cable / Hilos / Aislante / Desforre">📏 Cable / Hilos</option>
+                    <option value="Conector / Lever">📦 Conector / Lever</option>
+                    <option value="Sello / Ploga">🔄 Sello / Ploga</option>
+                    <option value="Clip de plastico / Corbata">📌 Clip / Corbata</option>
+                    <option value="Cinta">📎 Cinta</option>
+                    <option value="Candado Secundario">🔒 Candado Secundario</option>
+                    <option value="Canaleta de cable">📐 Canaleta</option>
+                    <option value="Etiqueta / Codigo de barras">🏷️ Etiqueta</option>
+                    <option value="Antena / Ethernet">📡 Antena</option>
+                    <option value="Poliducto / Manga">🌀 Poliducto</option>
+                    <option value="Cover">📦 Cover</option>
+                    <option value="Otros">⚙️ Otros</option>
+                  </select>
+                </div>
+                
+                <div class="group">
+                  <label for="problema">Problema</label>
+                  <select id="problema" name="problema" class="rapid-select">
+                    <option value="" selected>⚡ Selecciona problema</option>
+                    
+                    <!-- Problemas de ARNES / RAMAL (los más frecuentes) -->
+                    <optgroup label="🔌 ARNES / RAMAL">
+                      <option value="Arnes / Ramal con corto circuito">⚡ Corto circuito</option>
+                      <option value="Arnes / Ramal con orientacion incorrecta">🔄 Orientación incorrecta</option>
+                      <option value="Arnes / Ramal con arco">〰️ Con arco</option>
+                      <option value="Arnes / Ramal fuera de dimension">📐 Fuera de dimensión</option>
+                      <option value="Arnes / Ramal dañado">💥 Dañado</option>
+                      <option value="Arnes / Ramal extra">➕ Extra</option>
+                    </optgroup>
+                    
+                    <!-- Problemas de TERMINAL -->
+                    <optgroup label="🔧 TERMINAL">
+                      <option value="Terminal mal asentada">🔨 Mal asentada</option>
+                      <option value="Terminal dañada">💥 Dañada</option>
+                      <option value="Terminal fuera de especificacion">📐 Fuera de especificación</option>
+                      <option value="Terminal con alas abiertas">🦋 Alas abiertas</option>
+                      <option value="Terminal fuera de posicion">📍 Fuera de posición</option>
+                      <option value="Terminal desalineada">📏 Desalineada</option>
+                      <option value="Terminal equivocada">❌ Equivocada</option>
+                      <option value="Terminal con orientacion incorrecta">🔄 Orientación incorrecta</option>
+                      <option value="Terminal prensada con parametros visuales o dimensionales incorrectos">⚙️ Parámetros incorrectos</option>
+                    </optgroup>
+                    
+                    <!-- Problemas de CABLE / HILOS -->
+                    <optgroup label="📏 CABLE / HILOS">
+                      <option value="Cable / Hilos / Aislante / Desforre con orientacion incorrecta">🔄 Orientación incorrecta</option>
+                      <option value="Cable / Hilos / Aislante / Desforre dañado">💥 Dañado</option>
+                      <option value="Cable / Hilos / Aislante / Desforre faltante">❌ Faltante</option>
+                      <option value="Cable / Hilos / Aislante / Desforre fuera de posicion">📍 Fuera de posición</option>
+                      <option value="Cable / Hilos / Aislante / Desforre tenso">📏 Tenso</option>
+                      <option value="Cable / Hilos / Aislante / Desforre fuera de dimension">📐 Fuera de dimensión</option>
+                      <option value="Cable / Hilos / Aislante / Desforre extra">➕ Extra</option>
+                      <option value="Cable torcido faltante">❌ Cable torcido faltante</option>
+                      <option value="Cable torcido con orientacion incorrecta">🔄 Cable torcido</option>
+                    </optgroup>
+                    
+                    <!-- Problemas de CONECTOR / LEVER -->
+                    <optgroup label="📦 CONECTOR / LEVER">
+                      <option value="Conector/ lever dañado">💥 Dañado</option>
+                      <option value="Conector/ lever sin sellar">🔓 Sin sellar</option>
+                      <option value="Conector/ lever quebrado">💔 Quebrado</option>
+                      <option value="Connector/ lever con Orientacion incorrecta">🔄 Orientación incorrecta</option>
+                      <option value="Cover / lever dañado">💥 Cover dañado</option>
+                      <option value="Cover / lever mal colocado">📍 Mal colocado</option>
+                      <option value="Cover / lever con Orientacion incorrecta">🔄 Cover mal orientado</option>
+                    </optgroup>
+                    
+                    <!-- Problemas de SELLO / PLOGA -->
+                    <optgroup label="🔄 SELLO / PLOGA">
+                      <option value="Sello / Ploga no asentado">🔓 No asentado</option>
+                      <option value="Sello / Ploga dañado">💥 Dañado</option>
+                      <option value="Sello / Ploga faltante">❌ Faltante</option>
+                    </optgroup>
+                    
+                    <!-- Problemas de CLIP / CORBATA -->
+                    <optgroup label="📌 CLIP / CORBATA">
+                      <option value="Clip de plastico / Corbata faltante">❌ Faltante</option>
+                      <option value="Clip de plastico / Corbata dañado">💥 Dañado</option>
+                      <option value="Clip de plastico / Corbata equivocado">❌ Equivocado</option>
+                      <option value="Clip de plastico / Corbata fuera de posicion">📍 Fuera de posición</option>
+                      <option value="Clip de plastico / Corbata con orientacion incorrecta">🔄 Orientación incorrecta</option>
+                      <option value="Clip de plastico / Corbata extra">➕ Extra</option>
+                      <option value="Clip de plastico / Corbata no asentado">🔓 No asentado</option>
+                    </optgroup>
+                    
+                    <!-- Problemas de CINTA -->
+                    <optgroup label="📎 CINTA">
+                      <option value="Uso incorrecto de cinta">⚠️ Uso incorrecto</option>
+                      <option value="Cinta dañada">💥 Dañada</option>
+                      <option value="Cinta fuera de dimension">📐 Fuera de dimensión</option>
+                      <option value="Cinta faltante">❌ Faltante</option>
+                    </optgroup>
+                    
+                    <!-- Problemas de CANDADO SECUNDARIO -->
+                    <optgroup label="🔒 CANDADO SECUNDARIO">
+                      <option value="Candado Secundario sin cerrar">🔓 Sin cerrar</option>
+                      <option value="Candado Secundario faltante">❌ Faltante</option>
+                      <option value="Candado Secundario dañado">💥 Dañado</option>
+                      <option value="Candado Secundario mal asentado">📍 Mal asentado</option>
+                    </optgroup>
+                    
+                    <!-- Problemas de CANALETA -->
+                    <optgroup label="📐 CANALETA">
+                      <option value="Canaleta de cable dañado">💥 Dañado</option>
+                      <option value="Canaleta de cable con dimension incorrecta">📐 Dimensión incorrecta</option>
+                    </optgroup>
+                    
+                    <!-- Problemas de ETIQUETA -->
+                    <optgroup label="🏷️ ETIQUETA">
+                      <option value="Etiqueta / Codigo de barras dañada">💥 Dañada</option>
+                      <option value="Etiqueta / Codigo de barras faltante">❌ Faltante</option>
+                    </optgroup>
+                    
+                    <!-- Problemas de ANTENA / ETHERNET -->
+                    <optgroup label="📡 ANTENA">
+                      <option value="Antena/ ethernet dañada/o">💥 Dañada</option>
+                      <option value="Antena/ ethernet faltante">❌ Faltante</option>
+                      <option value="Componente incorrecto de antena/ ethernet">❌ Componente incorrecto</option>
+                      <option value="Orientacion (incorrecta) de antena/ ethernet">🔄 Orientación incorrecta</option>
+                    </optgroup>
+                    
+                    <!-- Problemas de POLIDUCTO / MANGA -->
+                    <optgroup label="🌀 POLIDUCTO">
+                      <option value="Poliducto / Manga / Manguera / O-Ring faltante">❌ Faltante</option>
+                    </optgroup>
+                    
+                    <!-- Problemas de COVER -->
+                    <optgroup label="📦 COVER">
+                      <option value="Cover / lever dañado">💥 Dañado</option>
+                      <option value="Cover / lever mal colocado">📍 Mal colocado</option>
+                      <option value="Cover / lever con Orientacion incorrecta">🔄 Orientación incorrecta</option>
+                    </optgroup>
+                    
+                    <!-- Otros problemas específicos -->
+                    <optgroup label="⚙️ OTROS">
+                      <option value="Componente incorrecto">❌ Componente incorrecto</option>
+                      <option value="Orientacion incorrecta">🔄 Orientación incorrecta</option>
+                      <option value="Fuera de especificacion">📐 Fuera de especificación</option>
+                      <option value="Dañado general">💥 Dañado general</option>
+                      <option value="Faltante general">❌ Faltante general</option>
+                      <option value="Desforre dañado">✂️ Desforre dañado</option>
+                    </optgroup>
+                  </select>
+                </div>
+                
+                <!-- Fila 7: Responsable y Prioridad -->
+                <div class="group">
+                  <label for="responsable">Responsable</label>
+                  <select id="responsable" name="responsable" class="rapid-select">
+                    <option value="" selected>⚡ Selecciona responsable</option>
+                    <option value="VPS">👤 VPS</option>
+                    <option value="SLP">👤 SLP</option>
+                    <option value="Calidad">👤 Calidad</option>
+                    <option value="Mantenimiento">👤 Mantenimiento</option>
+                    <option value="Producción">👤 Producción</option>
+                    <option value="Ingeniería">👤 Ingeniería</option>
+                  </select>
+                </div>
+                
+                <div class="group">
+                  <label for="prioridad">Prioridad</label>
+                  <select id="prioridad" name="prioridad" class="rapid-select">
+                    <option value="ALTA">🔴 ALTA</option>
+                    <option value="MEDIA" selected>🟡 MEDIA</option>
+                    <option value="BAJA">🟢 BAJA</option>
+                  </select>
+                </div>
+                
+                <!-- Fila 8: Notas -->
+                <div class="group full">
+                  <label for="notas">Notas</label>
+                  <textarea id="notas" name="notas" rows="2" placeholder="Observaciones adicionales..."></textarea>
+                </div>
+                
+              </div>
+              
+              <button type="submit" class="btn-save">💾 Guardar Registro Rápido</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- Página 2: Dashboard (sin cambios) -->
+      <section class="page">
+        <div class="container">
+          <div class="dashboard-header card">
+            <h3>📊 Análisis de Incidencias</h3>
+            <div class="filters">
+              <input type="date" id="fInicio" placeholder="Fecha inicio">
+              <input type="date" id="fFin" placeholder="Fecha fin">
+              <select id="fLinea">
+                <option value="TODAS">📋 Todas las Líneas</option>
+              </select>
+              <button onclick="actualizarTodo()" class="btn-filter">🔍 Aplicar</button>
+              <button onclick="exportCSV()" class="btn-export">📥 Exportar</button>
+            </div>
+          </div>
+
+          <div class="stats-grid">
+            <div class="stat-card blue">
+              <span class="label">Total FTQ</span>
+              <span class="value" id="valTotal">0</span>
+            </div>
+            <div class="stat-card red">
+              <span class="label">Errores (E)</span>
+              <span class="value" id="valErrores">0</span>
+            </div>
+          </div>
+
+          <div class="chart-card card">
+            <div class="chart-header">
+              <h3>📈 Incidencias por Tipo</h3>
+              <span class="badge" id="totalRegistros">0 registros</span>
+            </div>
+            <div class="chart-wrapper">
+              <canvas id="mainChart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="toast-container"></div>
+  
+  <script src="JS/script.js"></script>
+</body>
+</html>
